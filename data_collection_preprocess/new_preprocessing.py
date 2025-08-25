@@ -167,7 +167,7 @@ def download_nwm_output(start_time, end_time, feature_ids) -> xr.Dataset:
     dataset = dataset.sel(time=slice(start_time, end_time), feature_id=feature_ids)
 
     # drop everything except coordinates feature_id, gage_id, time and variables streamflow
-    dataset = dataset[["streamflow"]]
+    dataset = dataset[["streamflow"],["qBucket"],["q_lateral"]]
     logging.debug("Computing dataset")
     logging.debug("Dataset: %s", dataset)
 
@@ -181,7 +181,7 @@ def main():
 
     logging.basicConfig(level=logging.INFO)
 
-    file_path = "/media/volume/NeuralHydrology/Test_Quinn_Data/all_pairs.txt"
+    file_path = "C:\Users\dlwilliams27\OneDrive - The University of Alabama\Coding\NRT Eckhardt Project\NWM\Trial_Pairs.txt"
     key_value_pairs = read_key_value_file(file_path)
     comids = []
     for (key,value) in key_value_pairs:
@@ -189,7 +189,7 @@ def main():
         comids.append(value)
 
     dataset = download_nwm_output(start_time= '1979-10-01', end_time= '2024-09-30', feature_ids=comids)
-    dataset = dataset.drop_vars(['elevation', 'latitude', 'longitude', 'order', 'gage_id'])
+    dataset = dataset.drop_vars(['elevation', 'latitude', 'longitude', 'order'])
 
     dataset = dataset.chunk({'time': 100, 'feature_id': 1000}) 
     save_to_cache(dataset, Path("/mnt/IMP_DATA/CHROUT.zarr"))
